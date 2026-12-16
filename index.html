@@ -1004,9 +1004,8 @@
           renderCards();
         }
       } catch (err) {
-        console.warn('讀取即時票數失敗:', err);
-      }
-    }
+        showToast('錯誤原因：' + (err && err.message ? err.message : String(err)));
+      } finally {
 
     async function handleVote(workId) {
       if (isSubmitting || isClosed) return;
@@ -1053,11 +1052,10 @@
           showToast(result.message || '投票未成功，請稍後再試');
         }
       } catch (err) {
-        showToast('網路連線不穩定，請稍後再試一次！');
+        showToast('錯誤原因：' + (err && err.message ? err.message : String(err)));
       } finally {
         isSubmitting = false;
       }
-    }
 
     function updateCountdown() {
       const badge = document.getElementById('countdownBadge');

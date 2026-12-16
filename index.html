@@ -983,7 +983,9 @@
       } catch (err) {
         showToast('錯誤原因：' + (err && err.message ? err.message : String(err)));
       } finally {
-
+      }
+    }
+    
     async function handleVote(workId) {
       if (isSubmitting || isClosed) return;
       const work = WORKS.find(w => w.id === workId);
@@ -1033,7 +1035,8 @@
       } finally {
         isSubmitting = false;
       }
-
+     }
+    
     function updateCountdown() {
       const badge = document.getElementById('countdownBadge');
       const diff = DEADLINE_TIME - Date.now();

@@ -736,23 +736,7 @@
       }).format(new Date());
     }
 
-    // 1. 產生穩定硬體指紋（移除隨機碼，加入 Canvas 渲染特徵，同一支手機無痕模式也會算出相同代碼）
-    function getCanvasFingerprint() {
-      try {
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        ctx.textBaseline = 'top';
-        ctx.font = '14px Arial';
-        ctx.fillStyle = '#f60';
-        ctx.fillRect(12, 1, 62, 20);
-        ctx.fillStyle = '#069';
-        ctx.fillText('FuliStraw2026_🐾', 2, 15);
-        return canvas.toDataURL().slice(-64);
-      } catch (e) {
-        return 'no-canvas';
-      }
-    }
-
+    // 1. 產生穩定硬體指紋（移除隨機碼與跨瀏覽器易變的 Canvas 特徵，提升跨瀏覽器一致性）
     function getDeviceFingerprint() {
       const raw = [
         screen.width + 'x' + screen.height,
@@ -762,8 +746,7 @@
         navigator.hardwareConcurrency || 'hc',
         navigator.deviceMemory || 'dm',
         navigator.platform || 'pf',
-        Intl.DateTimeFormat().resolvedOptions().timeZone,
-        typeof getCanvasFingerprint === 'function' ? getCanvasFingerprint() : 'no-canvas'
+        Intl.DateTimeFormat().resolvedOptions().timeZone
       ].join('|');
 
       let h1 = 0x811c9dc5, h2 = 0x01000193;
@@ -778,7 +761,7 @@
       try { localStorage.setItem('fuli_device_fp', fp); } catch (e) {}
       return fp;
     }
-
+    
     // 2. 三重備份讀取今日投票紀錄（localStorage + sessionStorage + Cookie）
     function getTodayVotes() {
       const today = getTaiwanToday();

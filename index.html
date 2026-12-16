@@ -1,0 +1,852 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2026 富里鄉農會稻草藝術季｜稻陣來旺・汪事如意 網路人氣票選</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-paper: #FAF5E8;
+      --bg-card: #FFFDF8;
+      --gold-rice: #E6A835;
+      --gold-light: #FFF3D1;
+      --brown-ink: #6E3818;
+      --brown-soft: #8C583A;
+      --green-fuli: #6BA33A;
+      --green-light: #EAF5DF;
+      --orange-comm: #D47926;
+      --orange-light: #FCEBD9;
+      --border-sketch: #DFC9A6;
+      --shadow-warm: 0 8px 20px rgba(110, 56, 24, 0.08);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Zen Maru Gothic', 'Noto Sans TC', sans-serif;
+      background-color: var(--bg-paper);
+      background-image:
+        radial-gradient(#E8D8B9 1px, transparent 1px),
+        radial-gradient(#EFE2C8 1px, var(--bg-paper) 1px);
+      background-size: 32px 32px;
+      background-position: 0 0, 16px 16px;
+      color: var(--brown-ink);
+      line-height: 1.6;
+    }
+
+    /* 頂部主視覺 */
+    .hero-wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 16px 16px 0;
+    }
+    .hero-banner {
+      width: 100%;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 3px solid #FFF;
+      box-shadow: var(--shadow-warm);
+      background: #F4E3B8;
+    }
+    .hero-banner img {
+      display: block;
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 20px 16px 64px;
+    }
+
+    /* 活動說明與今日投票進度卡 */
+    .status-board {
+      background: var(--bg-card);
+      border: 2px dashed var(--gold-rice);
+      border-radius: 20px;
+      padding: 20px 24px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-warm);
+    }
+    .board-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      border-bottom: 1px solid #EFE3CC;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+    }
+    .board-title {
+      font-size: 1.35rem;
+      font-weight: 900;
+      color: var(--brown-ink);
+      margin: 0;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .countdown-pill {
+      background: #FFF0D4;
+      border: 1.5px solid var(--gold-rice);
+      color: #8A4512;
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 6px 14px;
+      border-radius: 999px;
+    }
+
+    .rules-grid {
+      display: grid;
+      grid-template-columns: 1.3fr 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+    .rule-text {
+      font-size: 0.95rem;
+      color: var(--brown-soft);
+      margin: 0;
+    }
+    .rule-text strong { color: var(--brown-ink); }
+
+    /* 今日投票額度指示器 */
+    .quota-box {
+      background: #FAF3E3;
+      border-radius: 14px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .quota-header {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--brown-soft);
+      display: flex;
+      justify-content: space-between;
+    }
+    .quota-pills {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .q-pill {
+      flex: 1;
+      min-width: 135px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1.5px solid var(--border-sketch);
+      background: #FFF;
+    }
+    .q-pill.done-comm {
+      background: var(--orange-light);
+      border-color: var(--orange-comm);
+      color: #9C4E0C;
+    }
+    .q-pill.done-school {
+      background: var(--green-light);
+      border-color: var(--green-fuli);
+      color: #3E6B19;
+    }
+
+    /* 篩選頁籤與搜尋列 */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 2px solid var(--border-sketch);
+      background: var(--bg-card);
+      color: var(--brown-ink);
+      font-family: inherit;
+      font-size: 0.98rem;
+      font-weight: 700;
+      padding: 9px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab-btn:hover { transform: translateY(-1px); border-color: var(--gold-rice); }
+    .tab-btn.active {
+      background: var(--brown-ink);
+      color: #FFF;
+      border-color: var(--brown-ink);
+      box-shadow: 0 4px 10px rgba(110, 56, 24, 0.2);
+    }
+
+    .search-box {
+      position: relative;
+      min-width: 220px;
+      flex: 1;
+      max-width: 300px;
+    }
+    .search-box input {
+      width: 100%;
+      padding: 9px 14px;
+      border-radius: 999px;
+      border: 2px solid var(--border-sketch);
+      background: #FFF;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--brown-ink);
+      outline: none;
+    }
+    .search-box input:focus { border-color: var(--gold-rice); }
+
+    /* 作品卡片網格 */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(290px, 1fr));
+      gap: 22px;
+    }
+    .work-card {
+      background: var(--bg-card);
+      border: 2px solid #EAD8B8;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: var(--shadow-warm);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+      position: relative;
+    }
+    .work-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 12px 26px rgba(110, 56, 24, 0.14);
+    }
+
+    /* 照片框 */
+    .photo-frame {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      background: #F3E7CE;
+      overflow: hidden;
+      cursor: zoom-in;
+    }
+    .photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.35s ease;
+    }
+    .work-card:hover .photo-frame img { transform: scale(1.04); }
+
+    .badge-group {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 900;
+      color: #FFF;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.18);
+    }
+    .badge-comm { background: var(--orange-comm); }
+    .badge-school { background: var(--green-fuli); }
+
+    .badge-code {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      background: rgba(255, 253, 248, 0.92);
+      color: var(--brown-ink);
+      font-weight: 900;
+      font-size: 0.82rem;
+      padding: 3px 10px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border-sketch);
+    }
+    .zoom-hint {
+      position: absolute;
+      bottom: 8px;
+      right: 10px;
+      background: rgba(45, 25, 10, 0.62);
+      color: #FFF;
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    /* 卡片內容 */
+    .card-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .unit-name {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--brown-soft);
+      margin-bottom: 2px;
+    }
+    .work-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      color: var(--brown-ink);
+      margin: 0 0 8px;
+    }
+    .work-desc {
+      font-size: 0.9rem;
+      color: #7A5C43;
+      margin: 0 0 14px;
+      flex: 1;
+    }
+
+    /* 票數與按鈕列 */
+    .vote-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding-top: 12px;
+      border-top: 1.5px dashed #EBDAC0;
+    }
+    .vote-count {
+      display: flex;
+      flex-direction: column;
+    }
+    .vote-num {
+      font-size: 1.3rem;
+      font-weight: 900;
+      color: var(--orange-comm);
+      line-height: 1.1;
+    }
+    .vote-label {
+      font-size: 0.78rem;
+      color: var(--brown-soft);
+      font-weight: 700;
+    }
+
+    .vote-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      background: linear-gradient(135deg, #F0B43C, #D9822B);
+      color: #FFF;
+      box-shadow: 0 4px 10px rgba(217, 130, 43, 0.3);
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .vote-btn:hover:not(:disabled) {
+      transform: scale(1.03);
+      filter: brightness(1.05);
+    }
+    .vote-btn:disabled {
+      background: #E2D8C7;
+      color: #8C7B65;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+    .vote-btn.voted-this {
+      background: var(--green-fuli);
+      color: #FFF;
+    }
+
+    /* 燈箱放大預覽 */
+    .lightbox {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(35, 18, 6, 0.85);
+      z-index: 1000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .lightbox.open { display: flex; }
+    .lightbox-inner {
+      background: var(--bg-card);
+      border-radius: 20px;
+      max-width: 760px;
+      width: 100%;
+      overflow: hidden;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    }
+    .lightbox-inner img {
+      width: 100%;
+      max-height: 70vh;
+      object-fit: contain;
+      background: #23160C;
+      display: block;
+    }
+    .lightbox-caption {
+      padding: 16px 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .close-lb {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: none;
+      background: rgba(255,255,255,0.92);
+      color: var(--brown-ink);
+      font-size: 1.2rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    /* 提示訊息 Toast */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(120px);
+      background: var(--brown-ink);
+      color: #FFF;
+      padding: 14px 24px;
+      border-radius: 16px;
+      font-weight: 700;
+      font-size: 0.96rem;
+      box-shadow: 0 10px 28px rgba(0,0,0,0.28);
+      z-index: 1100;
+      transition: transform 0.3s ease;
+      max-width: 90vw;
+      text-align: center;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    footer {
+      text-align: center;
+      padding: 24px 16px 40px;
+      color: var(--brown-soft);
+      font-size: 0.88rem;
+      border-top: 1.5px dashed var(--border-sketch);
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    @media (max-width: 720px) {
+      .rules-grid { grid-template-columns: 1fr; }
+      .board-title { font-size: 1.15rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 頂部主視覺橫幅 -->
+  <div class="hero-wrap">
+    <div class="hero-banner">
+      <img src="images/banner.jpg" alt="2026 富里鄉農會稻草藝術季 稻陣來旺・汪事如意">
+    </div>
+  </div>
+
+  <main class="container">
+    <!-- 活動規則與每日投票進度看板 -->
+    <section class="status-board">
+      <div class="board-top">
+        <h1 class="board-title">🐾 第八屆稻草藝術季｜網路人氣大比拚</h1>
+        <div class="countdown-pill" id="countdownBadge">📅 12/20 (週日) 中午 12:00 截止</div>
+      </div>
+
+      <div class="rules-grid">
+        <p class="rule-text">
+          <strong>🗳️ 每天每組限投 1 票（隔日 00:00 重置）：</strong><br>
+          您每天都可以在<strong>「🏡 社區組 (13件)」</strong>投 1 票，並且在<strong>「🏫 學校組 (6件)」</strong>投 1 票（每日最多 2 票）！網路票選佔總成績 <strong>30%</strong>（依組內得票排序 100、95、90... 遞減 5 分），最終榮譽榜將於<strong>富里鄉農會粉絲專頁</strong>公告。
+        </p>
+
+        <div class="quota-box">
+          <div class="quota-header">
+            <span>今日投票進度 (<span id="todayLabel">載入中...</span>)</span>
+            <span>每日 00:00 重置</span>
+          </div>
+          <div class="quota-pills">
+            <div class="q-pill" id="pillComm">
+              <span>🏡 社區組</span>
+              <span id="statusComm">可投 1 票</span>
+            </div>
+            <div class="q-pill" id="pillSchool">
+              <span>🏫 學校組</span>
+              <span id="statusSchool">可投 1 票</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 篩選分頁與搜尋 -->
+    <div class="filter-bar">
+      <div class="tabs">
+        <button class="tab-btn active" data-filter="ALL">全部作品 (19)</button>
+        <button class="tab-btn" data-filter="社區組">🏡 社區組 (13)</button>
+        <button class="tab-btn" data-filter="學校組">🏫 學校組 (6)</button>
+      </div>
+      <div class="search-box">
+        <input type="text" id="searchInput" placeholder="🔍 搜尋單位或作品名稱...">
+      </div>
+    </div>
+
+    <!-- 作品列表區 -->
+    <section class="cards-grid" id="cardsGrid"></section>
+  </main>
+
+  <footer>
+    主辦單位：花蓮縣富里鄉農會｜第八屆稻草藝術季「稻陣來旺・汪事如意」<br>
+    點擊作品照片可放大欣賞工藝細節・最終成績（網路 30% + 專家評審 70%）將於富里鄉農會粉絲專頁公告
+  </footer>
+
+  <!-- 照片放大燈箱 -->
+  <div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+    <div class="lightbox-inner">
+      <button class="close-lb" onclick="closeLightbox(event, true)">✕</button>
+      <img id="lbImg" src="" alt="">
+      <div class="lightbox-caption">
+        <div>
+          <div id="lbUnit" style="font-size:0.9rem;color:#8C583A;font-weight:700;"></div>
+          <div id="lbTitle" style="font-size:1.25rem;font-weight:900;"></div>
+        </div>
+        <div id="lbGroup" class="badge-group" style="position:static;"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwSCwiFDNcpE2Ox2Rb6nHW0xiSaEinVXz35qM2zDvfJZTDluenLazsCJlwvA3ZR0NCT/exec';
+    const DEADLINE_TIME = new Date('2026-12-20T12:00:00+08:00').getTime();
+
+    const WORKS = [
+      // 社區組 13 件
+      { id: 'C01', group: '社區組', unit: '明里社區發展協會', title: '臘腸狗', img: 'images/C01.jpg', desc: '圓滾滾的閃亮大眼睛配上修長身軀與翹起的小尾巴，萌度滿分的稻草臘腸狗正開心地迎賓！' },
+      { id: 'C02', group: '社區組', unit: '里行西拉雅部落', title: '吉娃娃', img: 'images/C02.jpg', desc: '大眼睛萌樣搭配可愛肉球掌印與俐落支撐結構，展現部落創意與稻草編織巧思。' },
+      { id: 'C03', group: '社區組', unit: '達蘭埠部落', title: '台灣土狗', img: 'images/C03.jpg', desc: '頭戴草編斗笠、雙手捧著編織提籃的台灣土狗，散發濃厚農村親切感與守護土地的心意。' },
+      { id: 'C04', group: '社區組', unit: '大庄公廨協會', title: '黃金獵犬', img: 'images/C04.jpg', desc: '層疊稻草毛髮、翹起的蓬鬆尾巴與燦爛笑容，宛如陽光般溫暖迎賓的黃金獵犬。' },
+      { id: 'C05', group: '社區組', unit: '姆拉丁部落', title: '阿富汗獵犬', img: 'images/C05.jpg', desc: '飄逸垂順的長稻草毛髮搭配優雅捲曲的尾尖，展現阿富汗獵犬貴氣十足的模特兒姿態。' },
+      { id: 'C06', group: '社區組', unit: '東里社區發展協會', title: '牛頭梗', img: 'images/C06.jpg', desc: '標誌性的黑色大眼圈與呆萌微笑表情，結合紮實的螺旋草編工藝，逗趣模樣超吸睛。' },
+      { id: 'C07', group: '社區組', unit: '吳江社區發展協會', title: '西施Q美', img: 'images/C07.jpg', desc: '頭頂綁著粉紅色蝴蝶結小辮子、連腳趾都擦上粉紅色彩，俏皮可愛的西施Q美融化全場。' },
+      { id: 'C08', group: '社區組', unit: '吉拉米代文化產業協會', title: '玩狗-米克斯犬', img: 'images/C08.jpg', desc: '戴著紅項圈與金色鈴鐺、雙手扶著欄杆興奮張望，活潑好動的米克斯犬充滿生命力！' },
+      { id: 'C09', group: '社區組', unit: '鱉溪工班', title: '拉布拉多犬', img: 'images/C09.jpg', desc: '脖子掛著雙顆金鈴鐺、伸出粉紅舌頭燦爛大笑，溫馴友善的拉布拉多犬熱情迎接每位遊客。' },
+      { id: 'C10', group: '社區組', unit: '石牌木工隊', title: '結腸', img: 'images/C10.jpg', desc: '巧妙將修長身軀盤繞成浪漫大愛心，愛心中央還綻放純白雛菊，創意與工藝令人驚豔！' },
+      { id: 'C11', group: '社區組', unit: '羅山社區發展協會', title: '惡霸', img: 'images/C11.jpg', desc: '戴著藍色粗項圈與草編鐵鍊、吐舌微笑的可愛惡霸犬，反差萌十足，展現羅山社區滿滿活力。' },
+      { id: 'C12', group: '社區組', unit: '馬里旺部落', title: '胡狸狗', img: 'images/C12.jpg', desc: '俐落立耳、微張嘴角與輕揚尾巴，線條流暢生動，完美捕捉胡狸狗機靈敏捷的神韻。' },
+      { id: 'C13', group: '社區組', unit: '吉拉米代部落', title: '流浪狗', img: 'images/C13.jpg', desc: '蓬鬆捲曲的毛髮肌理配上露齒微笑與邁步向前的姿態，用溫暖工藝傳遞守護浪浪的心意。' },
+
+      // 學校組 6 件
+      { id: 'S01', group: '學校組', unit: '明里國小', title: '沙皮狗', img: 'images/S01.jpg', desc: '戴著「明里」紅領巾、嘴咬稻草骨頭的呆萌沙皮狗，層層堆疊的皺褶臉龐與腳邊大骨頭充滿童趣！' },
+      { id: 'S02', group: '學校組', unit: '萬寧國小', title: '馬爾濟斯', img: 'images/S02.jpg', desc: '層次分明的稻草流蘇毛髮搭配圓滾滾的螺旋草捲腳趾，無辜大眼仰望藍天的模樣萌度爆表。' },
+      { id: 'S03', group: '學校組', unit: '吳江國小', title: '柴犬', img: 'images/S03.jpg', desc: '挺拔坐姿配上尖耳朵、招牌捲尾巴與開心張嘴的燦爛笑容，展現吳江國小師生滿滿的元氣。' },
+      { id: 'S04', group: '學校組', unit: '東里國小', title: '米格魯尋跡', img: 'images/S04.jpg', desc: '壓低身軀、長耳垂地向前探索的生動姿態，精準捕捉米格魯在富里草地上好奇尋跡的瞬間。' },
+      { id: 'S05', group: '學校組', unit: '富里國小', title: '蘇格蘭牧羊犬', img: 'images/S05.jpg', desc: '昂首挺胸端坐草地、長毛隨風微揚，展現蘇格蘭牧羊犬優雅聰慧、守護校園與田野的氣質。' },
+      { id: 'S06', group: '學校組', unit: '富里國中', title: '西藏獒犬', img: 'images/S06.jpg', desc: '蓬鬆霸氣的獅子鬃毛與厚實鼻吻，氣勢磅礡地佇立在藍天綠地間，展現國中學子大型雕塑的精湛功力。' }
+    ];
+
+    let voteCounts = {};
+    let currentFilter = 'ALL';
+    let searchKeyword = '';
+    let isClosed = Date.now() >= DEADLINE_TIME;
+    let isSubmitting = false;
+
+    function getTaiwanToday() {
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Taipei',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(new Date());
+    }
+
+    function getDeviceFingerprint() {
+      let saved = localStorage.getItem('fuli_device_fp');
+      if (saved) return saved;
+      const raw = [
+        navigator.userAgent,
+        navigator.language,
+        screen.width + 'x' + screen.height,
+        screen.colorDepth,
+        Intl.DateTimeFormat().resolvedOptions().timeZone
+      ].join('|');
+      let hash = 0;
+      for (let i = 0; i < raw.length; i++) {
+        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
+        hash |= 0;
+      }
+      const rand = Math.random().toString(36).substring(2, 8);
+      saved = 'fp_' + Math.abs(hash).toString(16) + '_' + rand;
+      localStorage.setItem('fuli_device_fp', saved);
+      return saved;
+    }
+
+    function getTodayVotes() {
+      const today = getTaiwanToday();
+      try {
+        const data = JSON.parse(localStorage.getItem('fuli_daily_votes') || '{}');
+        if (data.date === today) return data.groups || {};
+      } catch (e) {}
+      return {};
+    }
+
+    function saveTodayVote(group, workId) {
+      const today = getTaiwanToday();
+      const current = getTodayVotes();
+      current[group] = workId;
+      localStorage.setItem('fuli_daily_votes', JSON.stringify({ date: today, groups: current }));
+    }
+
+    function updateQuotaUI() {
+      const today = getTaiwanToday();
+      document.getElementById('todayLabel').textContent = today;
+      const voted = getTodayVotes();
+
+      const pillComm = document.getElementById('pillComm');
+      const statusComm = document.getElementById('statusComm');
+      if (voted['社區組']) {
+        pillComm.classList.add('done-comm');
+        statusComm.textContent = `✔ 已投 ${voted['社區組']}`;
+      } else {
+        pillComm.classList.remove('done-comm');
+        statusComm.textContent = isClosed ? '已截止' : '可投 1 票';
+      }
+
+      const pillSchool = document.getElementById('pillSchool');
+      const statusSchool = document.getElementById('statusSchool');
+      if (voted['學校組']) {
+        pillSchool.classList.add('done-school');
+        statusSchool.textContent = `✔ 已投 ${voted['學校組']}`;
+      } else {
+        pillSchool.classList.remove('done-school');
+        statusSchool.textContent = isClosed ? '已截止' : '可投 1 票';
+      }
+    }
+
+    function renderCards() {
+      const grid = document.getElementById('cardsGrid');
+      const voted = getTodayVotes();
+
+      const filtered = WORKS.filter(w => {
+        const matchGroup = currentFilter === 'ALL' || w.group === currentFilter;
+        const kw = searchKeyword.trim().toLowerCase();
+        const matchKw = !kw ||
+          w.unit.toLowerCase().includes(kw) ||
+          w.title.toLowerCase().includes(kw) ||
+          w.id.toLowerCase().includes(kw);
+        return matchGroup && matchKw;
+      });
+
+      grid.innerHTML = filtered.map(w => {
+        const count = voteCounts[w.id] !== undefined ? voteCounts[w.id] : '—';
+        const votedWorkId = voted[w.group];
+        const isThisVoted = votedWorkId === w.id;
+        const isGroupDone = Boolean(votedWorkId);
+
+        let btnText = '🐾 投下鼓勵一票';
+        let btnClass = 'vote-btn';
+        let disabledAttr = '';
+
+        if (isClosed) {
+          btnText = '投票已截止';
+          disabledAttr = 'disabled';
+        } else if (isThisVoted) {
+          btnText = '✔ 今日已鼓勵';
+          btnClass = 'vote-btn voted-this';
+          disabledAttr = 'disabled';
+        } else if (isGroupDone) {
+          btnText = `今日${w.group}已投`;
+          disabledAttr = 'disabled';
+        }
+
+        const badgeClass = w.group === '社區組' ? 'badge-comm' : 'badge-school';
+
+        return `
+          <article class="work-card">
+            <div class="photo-frame" onclick="openLightbox('${w.id}')">
+              <img src="${w.img}" alt="${w.unit} - ${w.title}" loading="lazy"
+                   onerror="this.src='data:image/svg+xml;utf8,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22400%22 height=%22300%22><rect width=%22100%25%22 height=%22100%25%22 fill=%22%23F3E7CE%22/><text x=%2250%25%22 y=%2250%25%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 fill=%22%238C583A%22 font-size=%2218%22>請放入 ${w.img}</text></svg>'">
+              <span class="badge-group ${badgeClass}">${w.group}</span>
+              <span class="badge-code">${w.id}</span>
+              <span class="zoom-hint">🔍 點擊放大</span>
+            </div>
+            <div class="card-body">
+              <div class="unit-name">${w.unit}</div>
+              <h2 class="work-title">《${w.title}》</h2>
+              <p class="work-desc">${w.desc}</p>
+              <div class="vote-footer">
+                <div class="vote-count">
+                  <span class="vote-num" id="count-${w.id}">${count}</span>
+                  <span class="vote-label">目前累積鼓勵票</span>
+                </div>
+                <button class="${btnClass}" ${disabledAttr} onclick="handleVote('${w.id}')">
+                  ${btnText}
+                </button>
+              </div>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    async function fetchVoteCounts() {
+      if (!GAS_API_URL || GAS_API_URL.startsWith('請貼上')) {
+        WORKS.forEach(w => voteCounts[w.id] = 0);
+        renderCards();
+        return;
+      }
+      try {
+        const res = await fetch(GAS_API_URL);
+        const data = await res.json();
+        if (data && data.ok && data.counts) {
+          voteCounts = data.counts;
+          if (data.isClosed) isClosed = true;
+          updateQuotaUI();
+          renderCards();
+        }
+      } catch (err) {
+        console.warn('讀取即時票數失敗:', err);
+      }
+    }
+
+    async function handleVote(workId) {
+      if (isSubmitting || isClosed) return;
+      const work = WORKS.find(w => w.id === workId);
+      if (!work) return;
+
+      const voted = getTodayVotes();
+      if (voted[work.group]) {
+        showToast(`您今天已經在「${work.group}」投過票囉！明天 00:00 歡迎再來支持！`);
+        return;
+      }
+
+      if (!GAS_API_URL || GAS_API_URL.startsWith('請貼上')) {
+        showToast('⚠️ 尚未設定 Google Apps Script 網址，請先完成後端部署！');
+        return;
+      }
+
+      isSubmitting = true;
+      showToast(`正在為【${work.group}】${work.unit} 送出鼓勵票...`);
+
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            workId: work.id,
+            fp: getDeviceFingerprint()
+          })
+        });
+        const result = await res.json();
+
+        if (result.ok) {
+          saveTodayVote(work.group, work.id);
+          voteCounts[work.id] = (Number(voteCounts[work.id]) || 0) + 1;
+          updateQuotaUI();
+          renderCards();
+          showToast(result.message);
+        } else {
+          if (result.code === 'ALREADY_VOTED') {
+            saveTodayVote(work.group, work.id);
+            updateQuotaUI();
+            renderCards();
+          } else if (result.code === 'CLOSED') {
+            isClosed = true;
+            updateQuotaUI();
+            renderCards();
+          }
+          showToast(result.message || '投票未成功，請稍後再試');
+        }
+      } catch (err) {
+        showToast('網路連線不穩定，請稍後再試一次！');
+      } finally {
+        isSubmitting = false;
+      }
+    }
+
+    function updateCountdown() {
+      const badge = document.getElementById('countdownBadge');
+      const diff = DEADLINE_TIME - Date.now();
+      if (diff <= 0) {
+        isClosed = true;
+        badge.textContent = '🔒 投票已於 12/20 12:00 圓滿截止';
+        updateQuotaUI();
+        renderCards();
+        return;
+      }
+      const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+      const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+      const mins = Math.floor((diff / (1000 * 60)) % 60);
+      badge.textContent = `⏳ 距離 12/20 12:00 截止剩 ${days}天 ${hours}時 ${mins}分`;
+    }
+
+    function openLightbox(workId) {
+      const w = WORKS.find(item => item.id === workId);
+      if (!w) return;
+      document.getElementById('lbImg').src = w.img;
+      document.getElementById('lbUnit').textContent = `${w.id}｜${w.unit}`;
+      document.getElementById('lbTitle').textContent = `《${w.title}》`;
+      const grp = document.getElementById('lbGroup');
+      grp.textContent = w.group;
+      grp.className = 'badge-group ' + (w.group === '社區組' ? 'badge-comm' : 'badge-school');
+      document.getElementById('lightbox').classList.add('open');
+    }
+    function closeLightbox(e, force) {
+      if (force || e.target.id === 'lightbox') {
+        document.getElementById('lightbox').classList.remove('open');
+      }
+    }
+
+    let toastTimer;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        currentFilter = btn.dataset.filter;
+        renderCards();
+      });
+    });
+
+    document.getElementById('searchInput').addEventListener('input', e => {
+      searchKeyword = e.target.value;
+      renderCards();
+    });
+
+    updateQuotaUI();
+    renderCards();
+    updateCountdown();
+    setInterval(updateCountdown, 30000);
+    fetchVoteCounts();
+    setInterval(fetchVoteCounts, 30000);
+  </script>
+</body>
+</html>

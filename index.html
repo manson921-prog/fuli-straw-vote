@@ -70,7 +70,7 @@
       border: 2px dashed var(--gold-rice);
       border-radius: 20px;
       padding: 20px 24px;
-      margin-bottom: 22px;
+      margin-bottom: 20px;
       box-shadow: var(--shadow-warm);
     }
     .board-top {
@@ -158,6 +158,130 @@
       background: var(--green-light);
       border-color: var(--green-fuli);
       color: #3E6B19;
+    }
+
+    /* 即時票數長條圖看板 */
+    .chart-board {
+      background: var(--bg-card);
+      border: 2px solid #EAD8B8;
+      border-radius: 20px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
+      box-shadow: var(--shadow-warm);
+    }
+    .chart-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+    .chart-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .chart-title {
+      font-size: 1.15rem;
+      font-weight: 900;
+      margin: 0;
+      color: var(--brown-ink);
+    }
+    .chart-sub {
+      font-size: 0.82rem;
+      color: var(--brown-soft);
+      background: #FAF3E3;
+      padding: 2px 10px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+    .toggle-chart-btn {
+      border: 1.5px solid var(--border-sketch);
+      background: #FFF;
+      color: var(--brown-ink);
+      font-family: inherit;
+      font-size: 0.86rem;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 999px;
+      cursor: pointer;
+    }
+    .toggle-chart-btn:hover { border-color: var(--gold-rice); }
+
+    .chart-columns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .chart-columns.collapsed { display: none; }
+
+    .chart-group-box {
+      background: #FCF8EE;
+      border: 1.5px solid #EFE0C4;
+      border-radius: 16px;
+      padding: 14px 16px;
+    }
+    .chart-group-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 900;
+      font-size: 0.98rem;
+      margin-bottom: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px dashed #E4D0AE;
+    }
+    .chart-group-head.comm { color: var(--orange-comm); }
+    .chart-group-head.school { color: var(--green-fuli); }
+
+    .bar-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .bar-row {
+      display: grid;
+      grid-template-columns: 32px minmax(115px, 1.1fr) 1.4fr 46px;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+    }
+    .bar-rank {
+      font-weight: 900;
+      text-align: center;
+      color: var(--brown-soft);
+    }
+    .bar-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-weight: 700;
+      color: var(--brown-ink);
+    }
+    .bar-name small {
+      color: var(--brown-soft);
+      font-weight: 500;
+    }
+    .bar-track {
+      height: 12px;
+      background: #EFE4CE;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .bar-fill {
+      height: 100%;
+      border-radius: 999px;
+      transition: width 0.5s ease;
+      min-width: 4px;
+    }
+    .bar-fill.comm { background: linear-gradient(90deg, #F3B340, #D47926); }
+    .bar-fill.school { background: linear-gradient(90deg, #8EC454, #5D942E); }
+    .bar-val {
+      text-align: right;
+      font-weight: 900;
+      color: var(--brown-ink);
     }
 
     /* 篩選頁籤與搜尋列 */
@@ -451,9 +575,11 @@
       margin: 0 auto;
     }
 
-    @media (max-width: 720px) {
+    @media (max-width: 780px) {
       .rules-grid { grid-template-columns: 1fr; }
+      .chart-columns { grid-template-columns: 1fr; }
       .board-title { font-size: 1.15rem; }
+      .bar-row { grid-template-columns: 28px minmax(105px, 1.15fr) 1fr 42px; font-size: 0.82rem; }
     }
   </style>
 </head>
@@ -495,6 +621,35 @@
               <span id="statusSchool">可投 1 票</span>
             </div>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 即時得票戰況長條圖看板 -->
+    <section class="chart-board">
+      <div class="chart-header">
+        <div class="chart-title-wrap">
+          <h2 class="chart-title">📊 各組即時得票戰況圖</h2>
+          <span class="chart-sub" id="totalVotesBadge">總累積鼓勵票：載入中...</span>
+        </div>
+        <button type="button" class="toggle-chart-btn" id="toggleChartBtn" onclick="toggleChart()">收合圖表 ▲</button>
+      </div>
+
+      <div class="chart-columns" id="chartColumns">
+        <div class="chart-group-box">
+          <div class="chart-group-head comm">
+            <span>🏡 社區組即時排行 (13件)</span>
+            <span id="commSumLabel">0 票</span>
+          </div>
+          <div class="bar-list" id="chartCommList"></div>
+        </div>
+
+        <div class="chart-group-box">
+          <div class="chart-group-head school">
+            <span>🏫 學校組即時排行 (6件)</span>
+            <span id="schoolSumLabel">0 票</span>
+          </div>
+          <div class="bar-list" id="chartSchoolList"></div>
         </div>
       </div>
     </section>
@@ -644,6 +799,64 @@
       }
     }
 
+    function toggleChart() {
+      const cols = document.getElementById('chartColumns');
+      const btn = document.getElementById('toggleChartBtn');
+      const isCollapsed = cols.classList.toggle('collapsed');
+      btn.textContent = isCollapsed ? '展開戰況圖 ▼' : '收合圖表 ▲';
+    }
+
+    function renderCharts() {
+      const commItems = WORKS.filter(w => w.group === '社區組')
+        .map(w => ({ ...w, count: Number(voteCounts[w.id]) || 0 }))
+        .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+
+      const schoolItems = WORKS.filter(w => w.group === '學校組')
+        .map(w => ({ ...w, count: Number(voteCounts[w.id]) || 0 }))
+        .sort((a, b) => b.count - a.count || a.id.localeCompare(b.id));
+
+      const commMax = Math.max(1, ...commItems.map(i => i.count));
+      const schoolMax = Math.max(1, ...schoolItems.map(i => i.count));
+
+      const commSum = commItems.reduce((acc, i) => acc + i.count, 0);
+      const schoolSum = schoolItems.reduce((acc, i) => acc + i.count, 0);
+
+      document.getElementById('commSumLabel').textContent = `${commSum.toLocaleString()} 票`;
+      document.getElementById('schoolSumLabel').textContent = `${schoolSum.toLocaleString()} 票`;
+      document.getElementById('totalVotesBadge').textContent = `總累積鼓勵票：${(commSum + schoolSum).toLocaleString()} 票`;
+
+      const buildRows = (items, maxVal, barClass) => {
+        let lastCount = -1;
+        let currentRank = 0;
+        return items.map((item, idx) => {
+          if (item.count !== lastCount) {
+            currentRank = idx + 1;
+            lastCount = item.count;
+          }
+          let rankBadge = `${currentRank}`;
+          if (item.count > 0) {
+            if (currentRank === 1) rankBadge = '🥇';
+            else if (currentRank === 2) rankBadge = '🥈';
+            else if (currentRank === 3) rankBadge = '🥉';
+          }
+          const pct = item.count === 0 ? 2 : Math.max(4, Math.round((item.count / maxVal) * 100));
+          return `
+            <div class="bar-row" title="${item.id} ${item.unit}《${item.title}》：${item.count} 票">
+              <div class="bar-rank">${rankBadge}</div>
+              <div class="bar-name">${item.title} <small>(${item.id})</small></div>
+              <div class="bar-track">
+                <div class="bar-fill ${barClass}" style="width: ${pct}%;"></div>
+              </div>
+              <div class="bar-val">${item.count}</div>
+            </div>
+          `;
+        }).join('');
+      };
+
+      document.getElementById('chartCommList').innerHTML = buildRows(commItems, commMax, 'comm');
+      document.getElementById('chartSchoolList').innerHTML = buildRows(schoolItems, schoolMax, 'school');
+    }
+
     function renderCards() {
       const grid = document.getElementById('cardsGrid');
       const voted = getTodayVotes();
@@ -713,6 +926,7 @@
     async function fetchVoteCounts() {
       if (!GAS_API_URL || GAS_API_URL.startsWith('請貼上')) {
         WORKS.forEach(w => voteCounts[w.id] = 0);
+        renderCharts();
         renderCards();
         return;
       }
@@ -723,6 +937,7 @@
           voteCounts = data.counts;
           if (data.isClosed) isClosed = true;
           updateQuotaUI();
+          renderCharts();
           renderCards();
         }
       } catch (err) {
@@ -738,11 +953,6 @@
       const voted = getTodayVotes();
       if (voted[work.group]) {
         showToast(`您今天已經在「${work.group}」投過票囉！明天 00:00 歡迎再來支持！`);
-        return;
-      }
-
-      if (!GAS_API_URL || GAS_API_URL.startsWith('請貼上')) {
-        showToast('⚠️ 尚未設定 Google Apps Script 網址，請先完成後端部署！');
         return;
       }
 
@@ -764,6 +974,7 @@
           saveTodayVote(work.group, work.id);
           voteCounts[work.id] = (Number(voteCounts[work.id]) || 0) + 1;
           updateQuotaUI();
+          renderCharts();
           renderCards();
           showToast(result.message);
         } else {
@@ -842,6 +1053,7 @@
     });
 
     updateQuotaUI();
+    renderCharts();
     renderCards();
     updateCountdown();
     setInterval(updateCountdown, 30000);

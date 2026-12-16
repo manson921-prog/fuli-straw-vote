@@ -736,41 +736,82 @@
       }).format(new Date());
     }
 
+    // 1. 產生穩定硬體指紋（移除隨機碼，加入 Canvas 渲染特徵，同一支手機無痕模式也會算出相同代碼）
+    function getCanvasFingerprint() {
+      try {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        ctx.textBaseline = 'top';
+        ctx.font = '14px Arial';
+        ctx.fillStyle = '#f60';
+        ctx.fillRect(12, 1, 62, 20);
+        ctx.fillStyle = '#069';
+        ctx.fillText('FuliStraw2026_🐾', 2, 15);
+        return canvas.toDataURL().slice(-64);
+      } catch (e) {
+        return 'no-canvas';
+      }
+    }
+
     function getDeviceFingerprint() {
-      let saved = localStorage.getItem('fuli_device_fp');
-      if (saved) return saved;
       const raw = [
         navigator.userAgent,
         navigator.language,
+        (navigator.languages || []).join(','),
         screen.width + 'x' + screen.height,
+        screen.availWidth + 'x' + screen.availHeight,
         screen.colorDepth,
-        Intl.DateTimeFormat().resolvedOptions().timeZone
+        navigator.hardwareConcurrency || 'hc',
+        navigator.deviceMemory || 'dm',
+        Intl.DateTimeFormat().resolvedOptions().timeZone,
+        getCanvasFingerprint()
       ].join('|');
-      let hash = 0;
+
+      let h1 = 0x811c9dc5, h2 = 0x01000193;
       for (let i = 0; i < raw.length; i++) {
-        hash = ((hash << 5) - hash) + raw.charCodeAt(i);
-        hash |= 0;
+        const ch = raw.charCodeAt(i);
+        h1 ^= ch;
+        h1 = Math.imul(h1, 0x01000193);
+        h2 ^= ch;
+        h2 = Math.imul(h2, 0x85ebca6b);
       }
-      const rand = Math.random().toString(36).substring(2, 8);
-      saved = 'fp_' + Math.abs(hash).toString(16) + '_' + rand;
-      localStorage.setItem('fuli_device_fp', saved);
-      return saved;
+      const fp = 'fp_' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
+      try { localStorage.setItem('fuli_device_fp', fp); } catch (e) {}
+      return fp;
     }
 
+    // 2. 三重備份讀取今日投票紀錄（localStorage + sessionStorage + Cookie）
     function getTodayVotes() {
       const today = getTaiwanToday();
-      try {
-        const data = JSON.parse(localStorage.getItem('fuli_daily_votes') || '{}');
-        if (data.date === today) return data.groups || {};
-      } catch (e) {}
-      return {};
+      const sources = [];
+      try { sources.push(localStorage.getItem('fuli_daily_votes')); } catch (e) {}
+      try { sources.push(sessionStorage.getItem('fuli_daily_votes')); } catch (e) {}
+      const cookieMatch = document.cookie.match(/(?:^|;\s*)fuli_daily_votes=([^;]+)/);
+      if (cookieMatch) {
+        try { sources.push(decodeURIComponent(cookieMatch[1])); } catch (e) {}
+      }
+
+      const merged = {};
+      sources.forEach(raw => {
+        if (!raw) return;
+        try {
+          const data = JSON.parse(raw);
+          if (data.date === today && data.groups) {
+            Object.assign(merged, data.groups);
+          }
+        } catch (e) {}
+      });
+      return merged;
     }
 
     function saveTodayVote(group, workId) {
       const today = getTaiwanToday();
       const current = getTodayVotes();
       current[group] = workId;
-      localStorage.setItem('fuli_daily_votes', JSON.stringify({ date: today, groups: current }));
+      const payload = JSON.stringify({ date: today, groups: current });
+      try { localStorage.setItem('fuli_daily_votes', payload); } catch (e) {}
+      try { sessionStorage.setItem('fuli_daily_votes', payload); } catch (e) {}
+      document.cookie = `fuli_daily_votes=${encodeURIComponent(payload)}; max-age=86400; path=/; SameSite=Lax`;
     }
 
     function updateQuotaUI() {

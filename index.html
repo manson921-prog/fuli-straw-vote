@@ -693,7 +693,7 @@
   <div class="toast" id="toast"></div>
 
   <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwSCwiFDNcpE2Ox2Rb6nHW0xiSaEinVXz35qM2zDvfJZTDluenLazsCJlwvA3ZR0NCT/exec';
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxwljouvRRFz4378LijR9up8BnaW-MIG21yu9CSJg94dQfBBpdmLqgL4gos1zVL9JWh/exec';
     const DEADLINE_TIME = new Date('2026-12-20T12:00:00+08:00').getTime();
 
     const WORKS = [
@@ -737,27 +737,31 @@
     }
 
     // 1. 產生穩定硬體指紋（移除隨機碼與跨瀏覽器易變的 Canvas 特徵，提升跨瀏覽器一致性）
-    function getDeviceFingerprint() {
-      const raw = [
-        screen.width + 'x' + screen.height,
-        screen.colorDepth,
-        screen.pixelDepth,
-        navigator.maxTouchPoints || 0,
-        Intl.DateTimeFormat().resolvedOptions().timeZone
-      ].join('|');
+   function getDeviceFingerprint() {
+  const key = 'fuli_device_fp';
+  try {
+    const saved = localStorage.getItem(key);
+    if (saved) return saved;
+  } catch (e) {}
 
-      let h1 = 0x811c9dc5, h2 = 0x01000193;
-      for (let i = 0; i < raw.length; i++) {
-        const ch = raw.charCodeAt(i);
-        h1 ^= ch;
-        h1 = Math.imul(h1, 0x01000193);
-        h2 ^= ch;
-        h2 = Math.imul(h2, 0x85ebca6b);
-      }
-      const fp = 'fp_' + (h1 >>> 0).toString(16) + (h2 >>> 0).toString(16);
-      try { localStorage.setItem('fuli_device_fp', fp); } catch (e) {}
-      return fp;
+  let fp = '';
+  try {
+    if (window.crypto && typeof window.crypto.randomUUID === 'function') {
+      fp = 'fp_' + window.crypto.randomUUID().replace(/-/g, '').slice(0, 16);
     }
+  } catch (e) {}
+
+  if (!fp) {
+    const rand = Math.random().toString(36).slice(2, 10) + Date.now().toString(36);
+    fp = 'fp_' + rand.slice(0, 16);
+  }
+
+  try {
+    localStorage.setItem(key, fp);
+  } catch (e) {}
+
+  return fp;
+}
     
     // 2. 三重備份讀取今日投票紀錄（localStorage + sessionStorage + Cookie）
     function getTodayVotes() {
@@ -943,29 +947,28 @@
       }).join('');
     }
 
-    async function fetchVoteCounts() {
-      if (!GAS_API_URL || GAS_API_URL.startsWith('請貼上')) {
-        WORKS.forEach(w => voteCounts[w.id] = 0);
-        renderCharts();
-        renderCards();
-        return;
-      }
-      try {
-        const res = await fetch(GAS_API_URL);
-        const data = await res.json();
-        if (data && data.ok && data.counts) {
-          voteCounts = data.counts;
-          if (data.isClosed) isClosed = true;
-          updateQuotaUI();
-          renderCharts();
-          renderCards();
-        }
-      } catch (err) {
-        showToast('錯誤原因：' + (err && err.message ? err.message : String(err)));
-      } finally {
-      }
+   async function fetchVoteCounts() {
+  if (!GAS_API_URL || GAS_API_URL.startsWith('請貼上')) {
+    WORKS.forEach(w => voteCounts[w.id] = 0);
+    renderCharts();
+    renderCards();
+    return;
+  }
+  try {
+    const url = `${GAS_API_URL}${GAS_API_URL.includes('?') ? '&' : '?'}t=${Date.now()}`;
+    const res = await fetch(url, { cache: 'no-store' });
+    const data = await res.json();
+    if (data && data.ok && data.counts) {
+      voteCounts = data.counts;
+      if (data.isClosed) isClosed = true;
+      updateQuotaUI();
+      renderCharts();
+      renderCards();
     }
-    
+  } catch (err) {
+    showToast('錯誤原因：' + (err && err.message ? err.message : String(err)));
+  }
+}
     async function handleVote(workId) {
       if (isSubmitting || isClosed) return;
       const work = WORKS.find(w => w.id === workId);
@@ -981,8 +984,9 @@
       showToast(`正在為【${work.group}】${work.unit} 送出鼓勵票...`);
 
       try {
-        const res = await fetch(GAS_API_URL, {
+       const res = await fetch(`${GAS_API_URL}?t=${Date.now()}`, {
           method: 'POST',
+          cache: 'no-store',
           headers: { 'Content-Type': 'text/plain;charset=utf-8' },
           body: JSON.stringify({
             workId: work.id,
@@ -998,6 +1002,11 @@
           renderCharts();
           renderCards();
           showToast(result.message);
+
+          // 投票成功後立刻背景重新抓取一次最新總票數，避免停在舊數字
+          if (typeof fetchVoteCounts === 'function') {
+            fetchVoteCounts();
+          }
         } else {
           if (result.code === 'ALREADY_VOTED') {
             saveTodayVote(work.group, work.id);
